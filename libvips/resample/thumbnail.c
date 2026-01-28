@@ -155,6 +155,7 @@ typedef struct _VipsThumbnail {
 	 */
 	gboolean page_pyramid;
 
+	VipsKernel kernel;
 } VipsThumbnail;
 
 typedef struct _VipsThumbnailClass {
@@ -836,7 +837,7 @@ vips_thumbnail_build(VipsObject *object)
 		in = t[4];
 	}
 
-	if (vips_resize(in, &t[5], 1.0 / hshrink, "vscale", 1.0 / vshrink, NULL))
+	if (vips_resize(in, &t[5], 1.0 / hshrink, "vscale", 1.0 / vshrink, "kernel", thumbnail->kernel, NULL))
 		return -1;
 	in = t[5];
 
@@ -1149,6 +1150,13 @@ vips_thumbnail_class_init(VipsThumbnailClass *class)
 		VIPS_ARGUMENT_OPTIONAL_INPUT | VIPS_ARGUMENT_DEPRECATED,
 		G_STRUCT_OFFSET(VipsThumbnail, output_profile),
 		NULL);
+
+	VIPS_ARG_ENUM(class, "kernel", 133,
+		_("Kernel"),
+		_("Resampling kernel"),
+		VIPS_ARGUMENT_OPTIONAL_INPUT,
+		G_STRUCT_OFFSET(VipsThumbnail, kernel),
+		VIPS_TYPE_KERNEL, VIPS_KERNEL_LANCZOS3);
 }
 
 static void
